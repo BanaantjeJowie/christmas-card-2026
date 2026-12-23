@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import portraitImage from '../../assets/portraits/merry-christmas.png'
+import portraitImageWebp from '../../assets/portraits/merry-christmas.webp'
 
 interface FormData {
   name: string
@@ -139,6 +140,52 @@ function Gift({ onOpen }: { onOpen: () => void }) {
   )
 }
 
+function ScrollHint() {
+  const reduceMotion = useReducedMotion()
+  const [visible, setVisible] = useState(true)
+
+  useEffect(() => {
+    const form = document.querySelector('.reply-card')
+    if (!form) return
+
+    const update = () => {
+      const rect = form.getBoundingClientRect()
+      const formInView = rect.top < window.innerHeight * 0.85
+      setVisible(window.scrollY < 80 && !formInView)
+    }
+
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          className="scroll-hint"
+          aria-hidden="true"
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 8 }}
+          transition={{ duration: 0.4, delay: 0.6 }}
+        >
+          <span className="scroll-hint-text">Scroll voor een berichtje</span>
+          <span className={`scroll-hint-arrow${reduceMotion ? '' : ' is-bobbing'}`}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </span>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
 function ResponseForm() {
   const [formData, setFormData] = useState<FormData>({ name: '', reply: '', favouriteMemory: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -196,13 +243,25 @@ function App() {
       <div className="ambient ambient-one" aria-hidden="true" /><div className="ambient ambient-two" aria-hidden="true" /><div className="ambient ambient-three" aria-hidden="true" />
       <main id="top">
         <AnimatePresence mode="wait" initial={false}>
-          {!opened ? <motion.section key="cover" className="cover" exit={{ opacity: 0, scale: 1.08, filter: 'blur(8px)' }} transition={{ duration: 0.5, ease: 'easeIn' }}>
+          {!opened ? <motion.section key="cover" className="cover" exit={{ opacity: 0, scale: 1.06 }} transition={{ duration: 0.45, ease: 'easeIn' }}>
             <h1>Een beetje <em>kerstmagie</em><br />voor jou.</h1>
             <p className="cover-copy">Er staat iets voor je klaar.</p>
             <Gift onOpen={() => setOpened(true)} />
           </motion.section> : <motion.div key="message" className="opened-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
             <motion.section className="greeting" initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.75 }}>
-              <div className="portrait-frame"><img src={portraitImage} alt="Kerstman in rood pak, met Merry Christmas-groet" /></div>
+              <div className="portrait-frame">
+                <picture>
+                  <source type="image/webp" srcSet={portraitImageWebp} />
+                  <img
+                    src={portraitImage}
+                    alt="Kerstman in rood pak, met Merry Christmas-groet"
+                    width={1691}
+                    height={2638}
+                    decoding="async"
+                    fetchPriority="high"
+                  />
+                </picture>
+              </div>
               <div className="greeting-copy-block">
                 <div className="eyebrow"><span /> Fijne feestdagen <span /></div>
                 <h1>{title}</h1>
@@ -211,6 +270,7 @@ function App() {
                 <div className="ornament-divider" aria-hidden="true"><span /><i /><span /></div>
               </div>
             </motion.section>
+            <ScrollHint />
             <ResponseForm />
           </motion.div>}
         </AnimatePresence>

@@ -37,7 +37,9 @@ Christmas card 2026/
 │       ├── index.css
 │       ├── main.tsx
 │       └── theme.css
-├── assets/portraits/merry-christmas.png
+├── assets/portraits/
+│   ├── merry-christmas.png
+│   └── merry-christmas.webp
 ├── data/                       # bind mount voor reacties
 ├── output/qr-code.svg
 ├── output/qr-code.png
@@ -55,11 +57,11 @@ Lokale `.env`, `.env.local`, `node_modules/` en buildmappen worden niet in de Do
 
 ## Frontend
 
-- `App.tsx`: openingsscherm, cadeau met openingsanimatie (schudden, deksel/strik weg, lichtburst en confetti), persoonlijke groet, formulier, sneeuwval en footer met GitHub- en LinkedIn-links.
+- `App.tsx`: openingsscherm, cadeau met openingsanimatie (schudden, deksel/strik weg, lichtburst en confetti), persoonlijke groet, scroll-indicator, formulier, sneeuwval en footer met GitHub- en LinkedIn-links.
 - `index.css` en `theme.css`: levendig kerstpalet (rood, dennengroen, goud, sneeuwwit), achtergrond met kleurgloed en lichtjes, responsieve layout, animaties en bewegingsvoorkeuren.
 - `public/favicon.svg`: kerstmuts-favicon.
-- `vite.config.ts`: poort 3000, lokale `/api`-proxy en beperkte injectie van `GREETING_*` in de frontendbuild.
-- `assets/portraits/merry-christmas.png`: de enige portretbron; Vite neemt deze op in de gehashte build-assets.
+- `vite.config.ts`: poort 3000, lokale `/api`-proxy, beperkte injectie van `GREETING_*` in de frontendbuild en `safari14`/`ios14` als JS- en CSS-target voor iOS-compatibiliteit.
+- `assets/portraits/merry-christmas.webp` en `merry-christmas.png`: portret op volledige resolutie (WebP met PNG-fallback); Vite neemt beide op in de gehashte build-assets.
 
 ## Backend
 

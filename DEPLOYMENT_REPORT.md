@@ -1,6 +1,6 @@
 # Deploymentstatus
 
-Bijgewerkt op 16 december 2026. Dit bestand beschrijft de laatst gecontroleerde serverdeploy.
+Bijgewerkt op 23 december 2026. Dit bestand beschrijft de laatst gecontroleerde serverdeploy.
 
 ## Server
 
@@ -22,17 +22,34 @@ Bijgewerkt op 16 december 2026. Dit bestand beschrijft de laatst gecontroleerde 
 - Docker Compose bouwt frontend en backend vanuit bronbestanden; Node 22 wordt gebruikt voor de backend en frontend-build.
 - De backend-entrypoint corrigeert de rechten van `/app/data` en start Node daarna als gebruiker `nodejs`.
 
-## Uitgevoerde controles (16 december 2026):
+## Uitgevoerde controles (23 december 2026)
 
-- Frontend-bronbestanden (`frontend/src/App.tsx`, `frontend/src/index.css`, `frontend/src/theme.css`, `frontend/tailwind.config.js`, `frontend/index.html`) naar de server gekopieerd; bestaande server-`.env` en `data/` ongewijzigd gelaten.
+- Gewijzigde bestanden naar de server gekopieerd: `frontend/index.html`, `frontend/vite.config.ts`, `frontend/src/App.tsx`, `frontend/src/index.css`, `frontend/src/global.d.ts` en `assets/portraits/merry-christmas.webp`. Bestaande server-`.env` en `data/` ongewijzigd gelaten.
 - `docker compose build frontend` en `docker compose up -d --no-deps frontend`: build geslaagd, container opnieuw aangemaakt.
-- `docker compose ps`: frontend en backend waren `healthy`.
-- Homepage op `http://127.0.0.1:8089/`: HTTP 200.
-- Eerder gecontroleerd: `/favicon.svg` HTTP 200 (`image/svg+xml`), gehashte kerstafbeelding HTTP 200, `POST /api/submit` met leeg testobject HTTP 400 en `/app/data`stafbeelding: HTTP 200.
+- `docker compose ps`: frontend en backend `healthy`.
+- Homepage op `http://127.0.0.1:8089/`: HTTP 200, serveert de nieuwe bundel `index-CHAqWApd.css`.
+- WebP-portret: HTTP 200, `image/webp`, 304.054 bytes.
 - `POST /api/submit` met een leeg testobject: HTTP 400, zoals verwacht door de validatie.
-- `/app/data` was schrijfbaar voor de backendcontainer.
 
 Er is geen geldige reactie ingestuurd tijdens de controle; dat zou CSV-data toevoegen en mogelijk een Discord-melding versturen.
+
+## iOS Safari-fix (23 december 2026)
+
+Na meldingen dat elementen op iPhones niet goed laadden, zijn deze oorzaken gevonden en verholpen:
+
+- **Range-mediaqueries**: Vite 8 standaardiseert CSS naar Safari 16.4+, waardoor `@media (width<=720px)` op oudere iPhones werd genegeerd en de mobiele layout wegviel. `build.cssTarget` en `build.target` staan nu op `safari14`/`ios14`; de gebouwde CSS bevat alleen nog klassieke `max-width`-queries.
+- **Te zware afbeelding**: het portret was 1691×2638 en 2,3 MB. Het wordt nu op volledige resolutie geleverd als WebP (~297 KB) via `<picture>`, met de originele PNG als fallback, vaste `width`/`height` en `decoding="async"`. De WebP is visueel identiek aan de PNG maar veel kleiner; de resolutie is bewust niet verlaagd omdat het beeld anders zichtbaar soft wordt op 3×-telefoons.
+- **`100svh` zonder fallback**: `100vh` toegevoegd vóór elke `100svh`.
+- **`inset` en `aspect-ratio`**: losse `top/right/bottom/left`-waarden toegevoegd; het portretkader leunt niet meer op `aspect-ratio` maar op de intrinsieke afbeeldingsmaat.
+- **Layered CSS**: een kleine unlayered reset toegevoegd omdat Safari < 15.4 Tailwind's `@layer`-preflight negeert.
+- **Zware effecten op mobiel**: blur van `.ambient` verlaagd en `drop-shadow` per sneeuwvlok verwijderd onder 720px.
+- **Safe areas**: `viewport-fit=cover` en `env(safe-area-inset-*)` in cover en footer.
+
+Lokaal gecontroleerd op 390×844 en 1280×900: geen horizontale overflow, portret laadt als WebP, cadeau-animatie en formulier werken. Uitgerold op 23 december 2026.
+
+## Scroll-indicator (23 december 2026)
+
+Na het openen van de kaart verschijnt een subtiele scroll-indicator onderaan het scherm (`ScrollHint` in `frontend/src/App.tsx`, `.scroll-hint` in `frontend/src/index.css`). De indicator verbergt zich zodra er gescrold is of het reactieformulier in beeld komt, en is niet zichtbaar wanneer het formulier al in het eerste scherm staat (desktop). Op mobiel is het portret iets kleiner gemaakt (max. 260px) zodat de indicator niet over de ondertekening valt. Bij `prefers-reduced-motion` staat de deinanimatie uit. Uitgerold op 23 december 2026.
 
 ## Openstaande externe toegang
 

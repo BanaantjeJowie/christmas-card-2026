@@ -105,6 +105,22 @@ De container-entrypoint herstelt de rechten van de datamap bij het starten. Bewe
 
 Controleer DNS-resolutie en de reverse-proxyroute apart van de containers. Op 14 december 2026 resolveerde `kerstkaart.banaantjejowie.com` niet en was er geen Caddy-route voor het domein. De LAN-dienst is `http://<server>:8089`.
 
+### Elementen laden niet op iPhone
+
+Controleer eerst of de laatste frontendbuild is uitgerold en of de browser geen oude CSS/JS uit cache gebruikt. Daarna:
+
+```bash
+docker compose logs --tail=100 frontend
+curl -sS -o /dev/null -w '%{http_code} %{size_download}\n' http://127.0.0.1:8089/
+```
+
+Belangrijke aandachtspunten bij iOS-problemen:
+
+- De build moet `safari14`/`ios14` als target hebben (`frontend/vite.config.ts`). Controleer in de gebouwde CSS dat er geen `@media (width<=` meer staat en dat `100vh` als fallback naast `100svh` aanwezig is.
+- Het portret wordt op volledige resolutie (1691×2638) geleverd als WebP (~297 KB) met PNG-fallback. Verlaag de resolutie niet: een 380px-kader op een 3×-telefoon heeft ~1140 echte pixels nodig en wordt anders zichtbaar soft. Vervang de bron alleen door een vergelijkbaar hoge resolutie en genereer de WebP opnieuw met `sharp` (WebP quality 88, alphaQuality 95).
+- Zware `filter: blur()` en `drop-shadow` op veel elementen kunnen iOS Safari laten haperen; de mobiele mediaquery verlaagt deze bewust.
+- Test lokaal met een smalle viewport (bijv. 390×844) en controleer dat `document.documentElement.scrollWidth` niet groter is dan `window.innerWidth`.
+
 ## Schijfruimte
 
 ```bash

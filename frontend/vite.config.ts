@@ -23,7 +23,10 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       outDir: 'dist',
-      sourcemap: false
+      sourcemap: false,
+      // Vite 8 defaults to Safari 16.4+; lower both JS and CSS targets so older iPhones render correctly.
+      target: ['es2020', 'safari14', 'ios14'],
+      cssTarget: ['safari14', 'ios14'],
     }
   }
 })

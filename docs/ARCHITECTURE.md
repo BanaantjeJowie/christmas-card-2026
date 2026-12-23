@@ -21,10 +21,23 @@ Browser
 - Tailwind CSS en eigen CSS verzorgen de responsive styling en het kerstthema: fel rood, dennengroen, warm goud en sneeuwwit op een donkere groene achtergrond met kleurgloed, twinkelende lichtjes en sneeuwval.
 - Framer Motion verzorgt de openings- en invoeranimaties. Bij een klik op het cadeau schudt het cadeau, vliegen deksel en strik weg, verschijnen lichtstralen, flits en confetti-sparkles en opent daarna de kaart. Bij `prefers-reduced-motion` wordt de animatie overgeslagen.
 - De footer onderaan de pagina linkt naar GitHub (`https://github.com/BanaantjeJowie`) en LinkedIn (`https://www.linkedin.com/in/jo%C3%AB-boone-1b99402a9/`).
-- De enige portretbron is `assets/portraits/merry-christmas.png`; Vite bundelt die als statisch bestand met hash in de naam.
+- Na het openen van de kaart verschijnt een subtiele scroll-indicator (`ScrollHint` in `App.tsx`, styling `.scroll-hint` in `index.css`): een klein label met een zacht deinend pijltje onderaan het scherm. De indicator verdwijnt zodra er gescrold is of zodra het reactieformulier in beeld komt, en wordt niet getoond als het formulier al zichtbaar is (desktop). Bij `prefers-reduced-motion` staat de animatie uit.
+- Het portret wordt op **volledige resolutie** geleverd via `<picture>`: `assets/portraits/merry-christmas.webp` (1691×2638, ~297 KB) voor browsers met WebP-ondersteuning en `assets/portraits/merry-christmas.png` (1691×2638, ~2,2 MB) als fallback. De WebP is visueel identiek aan de PNG maar veel kleiner. Verlaag de resolutie niet: het kader is 380 CSS px en op een 3×-telefoon zijn ~1140 echte pixels nodig; kleinere varianten worden zichtbaar soft. Vite bundelt beide bestanden met een hash in de naam.
 - `frontend/public/favicon.svg` bevat de kerstmuts-favicon.
 - `GREETING_TITLE`, `GREETING_MESSAGE` en `GREETING_SIGNATURE` worden tijdens de frontendbuild in de client opgenomen. Gebruik hiervoor geen geheimen.
 - In lokale ontwikkeling draait Vite op poort 3000 en proxyt `/api` naar `127.0.0.1:5000`.
+
+### iOS Safari-compatibiliteit
+
+De site moet ook op oudere iPhones werken. Daarvoor gelden deze afspraken:
+
+- `vite.config.ts` zet `build.target` en `build.cssTarget` op `safari14`/`ios14`. Vite 8 standaardiseert anders naar Safari 16.4+, waardoor range-mediaqueries (`@media (width<=720px)`) en modernere JS op oudere iPhones worden genegeerd of falen.
+- Gebruik in CSS klassieke `@media (max-width: …)`-queries, geen range-syntax.
+- Geef `100svh` altijd een `100vh`-fallback ervoor, en `inset` altijd losse `top/right/bottom/left`-waarden.
+- De eigen CSS staat bewust buiten Tailwind's `@layer`, met een kleine unlayered reset in `index.css`, omdat Safari < 15.4 layered CSS negeert.
+- Vermijd zware effecten op kleine schermen: de `@media (max-width: 720px)`-regels verlagen de blur van `.ambient` en verwijderen de `drop-shadow` per sneeuwvlok.
+- `index.html` gebruikt `viewport-fit=cover`; de footer en cover houden rekening met `env(safe-area-inset-*)`.
+- Het portret gebruikt vaste `width`/`height`-attributen en `decoding="async"`, zodat de layout niet verspringt en de afbeelding niet blokkeert.
 
 ## Backend
 

@@ -7,8 +7,10 @@ Een Nederlandstalige kerstkaartwebsite met een interactieve cadeauverpakking, ee
 - Levendig kerstthema dat aansluit bij het portret: fel rood, dennengroen, warm goud en sneeuwwit, met een donkere groene achtergrond, zachte kleurgloed en twinkelende lichtjes.
 - Sneeuwval op de achtergrond blijft aanwezig (witte en gouden vlokken); bij `prefers-reduced-motion` wordt de animatie uitgeschakeld.
 - Klik op het cadeau voor een openingsanimatie: het cadeau schudt, het deksel en de strik vliegen eraf, lichtstralen/flits en confetti-sparkles verschijnen en daarna opent de kaart.
-- De kaart gebruikt `assets/portraits/merry-christmas.png` en `frontend/public/favicon.svg`.
+- De kaart gebruikt het portret op volledige resolutie (`assets/portraits/merry-christmas.webp` met `merry-christmas.png` als fallback) en `frontend/public/favicon.svg`.
+- De frontend is afgestemd op iOS Safari: de build target `safari14`/`ios14`, klassieke mediaqueries, `100vh`-fallbacks, safe-area-insets en lichtere effecten op kleine schermen.
 - De begroeting komt uit `GREETING_TITLE`, `GREETING_MESSAGE` en `GREETING_SIGNATURE`.
+- Na het openen van de kaart verschijnt een subtiele scroll-indicator onderaan het scherm die verdwijnt zodra je scrolt of het formulier in beeld komt.
 - Onderaan de pagina staat een footer met links naar GitHub (`https://github.com/BanaantjeJowie`) en LinkedIn (`https://www.linkedin.com/in/jo%C3%AB-boone-1b99402a9/`).
 - Reacties gaan via `POST /api/submit` naar de backend, worden in `data/responses.csv` bewaard en worden naar Discord gestuurd als `DISCORD_WEBHOOK_URL` is ingesteld.
 - Het formulier vraagt om een naam en favoriete herinnering; de reactie is optioneel.
