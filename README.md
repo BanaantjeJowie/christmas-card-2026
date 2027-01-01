@@ -1,8 +1,19 @@
+![Kerstkaart 2026 — een beetje kerstmagie voor jou](assets/readme/banner.webp)
+
 # Kerstkaart 2026
 
 Een Nederlandstalige kerstkaartwebsite met een interactieve cadeauverpakking, een persoonlijke groet, een portret en een reactieformulier.
 
-## Huidige versie
+## Screenshots
+
+| Cadeau | Geopende kaart |
+| --- | --- |
+| ![Dicht cadeau op de landingspagina](assets/readme/card-closed.webp) | ![Geopende kaart met portret en groet](assets/readme/card-open.webp) |
+| **Reactieformulier** | **Mobiel** |
+| ![Formulier voor een berichtje terug](assets/readme/form.webp) | <img src="assets/readme/mobile-open.webp" alt="Kaart op mobiel" width="240"> |
+| Naam en favoriete herinnering; het bericht is optioneel. | Geopend op 390×844, iOS Safari-target. |
+
+## Wat de kaart doet
 
 - Levendig kerstthema dat aansluit bij het portret: fel rood, dennengroen, warm goud en sneeuwwit, met een donkere groene achtergrond, zachte kleurgloed en twinkelende lichtjes.
 - Sneeuwval op de achtergrond blijft aanwezig (witte en gouden vlokken); bij `prefers-reduced-motion` wordt de animatie uitgeschakeld.
@@ -15,7 +26,7 @@ Een Nederlandstalige kerstkaartwebsite met een interactieve cadeauverpakking, ee
 - Reacties gaan via `POST /api/submit` naar de backend, worden in `data/responses.csv` bewaard en worden naar Discord gestuurd als `DISCORD_WEBHOOK_URL` is ingesteld.
 - Het formulier vraagt om een naam en favoriete herinnering; de reactie is optioneel.
 
-De serverversie is bereikbaar op het LAN-adres [http://<server>:8089](http://<server>:8089). Op 14 december 2026 resolveerde `kerstkaart.banaantjejowie.com` niet via DNS en stond er geen Caddy-route voor dit domein ingesteld. Gebruik het domein pas nadat DNS en de reverse-proxyroute zijn geconfigureerd.
+De productieversie draait in Docker Compose: nginx op poort `8089` van de host, met de API intern op poort `5000`. Zie [Docker Compose op de server](#docker-compose-op-de-server).
 
 ## Techniek
 
@@ -36,6 +47,7 @@ frontend/                 React-app, Vite-configuratie en favicon
   public/favicon.svg      Kerstmuts-favicon
 backend/                  Express API en buildconfiguratie
 assets/portraits/         Bronafbeelding voor de kaart
+assets/readme/            Banner en screenshots voor deze README
 data/                     Persistente reacties (responses.csv)
 docs/                     Architectuur-, deploy-, beveiligings- en onderhoudsdocs
 output/                   Gegenereerde QR-codebestanden
@@ -95,7 +107,7 @@ Vervang een bestaande server-`.env` niet blind door `.env.example`: dat kan prod
 
 ## Docker Compose op de server
 
-De actieve servermap is `~/christmas-card-2026`. Na het bijwerken van bronbestanden:
+Na het bijwerken van bronbestanden op je server (voorbeeldpad `~/christmas-card-2026`):
 
 ```bash
 ssh <server>
@@ -104,7 +116,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Controleer de website op `http://<server>:8089`. Nginx serveert de frontend en routeert `/api/` naar de backend. Reacties blijven op de server staan in `data/responses.csv`; de backend-entrypoint herstelt bij het starten de schrijfrechten van de gemounte datamap.
+Controleer de website op `http://localhost:8089` (of het adres van je server). Nginx serveert de frontend en routeert `/api/` naar de backend. Reacties blijven op de server staan in `data/responses.csv`; de backend-entrypoint herstelt bij het starten de schrijfrechten van de gemounte datamap.
 
 ## Nuttige opdrachten
 
@@ -120,7 +132,7 @@ Maak een back-up van `data/responses.csv` voordat je data herstelt of de datamap
 
 ## QR-code
 
-`node generate-qr.js` maakt `output/qr-code.svg` en `output/qr-code.png`. Het script codeert momenteel `https://kerstkaart.banaantjejowie.com`. Controleer eerst of dat domein en de reverse proxy werken voordat je nieuwe QR-codes afdrukt.
+`node generate-qr.js` maakt `output/qr-code.svg` en `output/qr-code.png`. De URL staat in `const URL` boven in het script (nu `https://kerstkaart.banaantjejowie.com`). Pas hem aan naar je eigen domein en controleer of DNS en reverse proxy werken voordat je QR-codes afdrukt.
 
 ## Documentatie
 
