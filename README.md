@@ -142,3 +142,7 @@ Maak een back-up van `data/responses.csv` voordat je data herstelt of de datamap
 - [Beveiliging](docs/SECURITY.md)
 - [Onderhoud](docs/MAINTENANCE.md)
 - [Deploymentstatus](DEPLOYMENT_REPORT.md)
+
+## Licentie
+
+MIT — zie [`LICENSE`](LICENSE). De code mag je vrij hergebruiken. De persoonlijke portretfoto in `assets/portraits/` en de persoonlijke groet vallen daar niet onder; die blijven van de auteur.
